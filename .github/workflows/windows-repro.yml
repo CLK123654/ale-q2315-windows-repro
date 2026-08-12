@@ -1,0 +1,63 @@
+name: q2315-windows-repro
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  reproduce:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Start PostgreSQL17
+        shell: pwsh
+        run: |
+          $service = Get-Service -Name postgresql-x64-17 -ErrorAction Stop
+          Set-Service -Name $service.Name -StartupType Manual
+          Start-Service -Name $service.Name
+          $psql = Join-Path $env:PGBIN psql.exe
+          $ready = Join-Path $env:PGBIN pg_isready.exe
+          for ($attempt = 1; $attempt -le 15; $attempt++) {
+            & $ready --host=127.0.0.1 --port=5432 --username=postgres
+            if ($LASTEXITCODE -eq 0) { break }
+            Start-Sleep -Seconds 2
+          }
+          if ($LASTEXITCODE -ne 0) { throw 'PostgreSQL17未就绪' }
+          "PSQL_PATH=$psql" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PGHOST=127.0.0.1" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PGPORT=5432" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PGUSER=postgres" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PGPASSWORD=root" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "PGDATABASE=postgres" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Rebuild and verify this task
+        shell: pwsh
+        run: python ./qa/windows_verify.py
+
+      - name: Record Windows host
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path ./network-evidence | Out-Null
+          Get-ComputerInfo | Select-Object WindowsProductName,WindowsVersion,OsBuildNumber | ConvertTo-Json | Set-Content -Encoding utf8 ./network-evidence/windows-host.json
+
+      - name: Preserve independent evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: q2315-windows-evidence
+          path: |
+            evidence/**
+            network-evidence/**
+          if-no-files-found: error

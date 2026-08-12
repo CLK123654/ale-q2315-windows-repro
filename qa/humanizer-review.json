@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "skill": "humanizer-zh",
+  "result": "PASS",
+  "reviewed_scopes": ["任务名称", "任务概要", "任务prompt", "关键动作", "评分表", "环境依赖", "软件步骤", "输入材料中的自然语言", "Reference中的用户可见文字", "关键标准答案工作簿全部自然语言", "任务规格工作簿全部自然语言"],
+  "patterns_checked": ["宣传性语言", "夸大意义", "模糊归因", "机械三段式", "否定式排比", "过度连接词", "同构开场", "填充短语", "自动判卷口吻", "聊天协作痕迹"],
+  "scores": {"直接性": 10, "节奏": 9, "信任度": 9, "真实性": 9, "精炼度": 10, "total": 47},
+  "minimum_total": 45,
+  "reviewed_artifacts_sha256": {
+    "任务名称.txt": "4126568186a824f1153802dbb185314c02518cfede930398e3789c24669b2261",
+    "任务概要.txt": "ea9290edaf8819a382db408c367e36ead413fd13d2aa1d13960ae78b743ec5b7",
+    "任务prompt.txt": "4b8758a0acd890c64921069b8c064cb5e8c6524948b4f18f5887fb1960929f25",
+    "关键动作.txt": "6484694dc9ed14c4c3f51e333e18e07cd2d250005fa83d07e4fc2cd760c40fd3",
+    "评分表.txt": "f4803d1df2fa4ddb837265e284d1ce32cc8d791604eaec2825227ca9b406b1be",
+    "环境依赖.txt": "9a84d1b27fe23c6da7d0554d254cbc82ffff256866011fa729b1ad521dbd4f25",
+    "相关专业软件的关键步骤.txt": "f3a53cb6a155a3a02b8edbcf17ee4b69e223b20e60ef97e475c11bad8f5b83a6",
+    "task_fields.json": "d9a6cec20112477bdf0c01b4cde7ec2a97c593d675e844133e7ebaf049211b45",
+    "ALE-专家数据作业表_q2315.csv": "d956873375c47aa1a92934cf20d2fce6eb72c29326f8e13169b1387d6ba7fa3b",
+    "输入数据包.zip": "7dd54def2be88ca79a84d56b6fc2c3a9b15d462ef41119862efab3ce277f04a0",
+    "reference.zip": "ab776d5869e41317f82223a7a656a8f4d86c693b51dd8f9ed2efa695e9bba232",
+    "关键标准答案.xlsx": "c96e0cb3d6828238134311d455914a724b279b4921899d041c06c4ce0fc6015d",
+    "任务规格转化.xlsx": "ec74389f41b03a8421371dea44175cf8220d6c129fb0aafb7efaeb6c71014aa2"
+  },
+  "notes": [
+    "任务从质量团队冻结召回范围的实际交接出发，正文依次说明候选边裁决、正式谱系、递归影响和客户数量",
+    "decision_priority明确来自业务系统，不再把任意文件行号写成裁决依据",
+    "删去执行计划文件、触发器负例和多份控制JSON，五项交付分别服务裁决追溯、批次动作、客户沟通和管理汇总",
+    "输入包真实包含input_data根目录，题面路径、SQL路径和附件结构一致",
+    "线上AI感检测只作为历史线索，当前结论来自正文、输入、Reference和工作簿的重新复核"
+  ]
+}

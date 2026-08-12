@@ -1,0 +1,10 @@
+1.在PostgreSQL17中创建空lineage schema并设置会话时区为UTC
+2.使用psql把input_data目录中的五份CSV导入对应源表
+3.连接父子批次，计算缺失批次、比例、阶段与时间检查结果
+4.按父子组合计算重复排名，并按子批次、decision_priority和candidate_id计算有效累计比例
+5.为每个candidate_id写入唯一裁决结论，只把ACCEPTED边装载到正式谱系表
+6.为正式谱系表建立外键、比例检查、父子唯一键以及父向和子向索引
+7.按review_policy.csv筛选活动质量冻结，用递归CTE计算冻结到下游批次的路径比例
+8.按冻结与目标汇合路径，再跨冻结汇合受影响比例并应用批次动作阈值
+9.连接pack批次出货，逐shipment执行ceil后按customer_id汇总
+10.从数据库查询导出三份CSV和review_summary.csv，核对业务主键、数量与风险量

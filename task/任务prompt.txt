@@ -1,0 +1,9 @@
+电池质量团队准备冻结一次召回范围。input_data/lots.csv保存批次与制造阶段，input_data/edge_candidates.csv保存候选谱系边，input_data/quality_holds.csv保存质量冻结，input_data/shipments.csv保存pack出货，input_data/review_policy.csv给出冻结时点、活动条件、子批次最大吸收比例和阻断阈值。数据说明明确了decision_priority的业务含义，数值越小表示证据优先级越高，不代表文件行号。
+
+在PostgreSQL17的空schema中建立源表并导入五份CSV。按缺失批次、非法比例、阶段或时间倒退、重复父子和子批次超分配的顺序裁决候选边。相同父子只保留业务优先级最高的一条，子批次累计比例按decision_priority和candidate_id稳定排序，只吸收此前已通过基础检查且不是重复项的候选边。每个candidate_id只能得到一个结论。
+
+把接纳边装载到正式谱系表，并使用外键、比例检查、父子唯一键和候选键保护数据。依据review_policy.csv筛选活动质量冻结，用WITH RECURSIVE沿正式谱系向下追踪。保留冻结批次自身，同一冻结到同一目标的多条路径先累加再封顶，跨活动冻结再次累加并封顶。受影响批次达到阻断阈值时标记BLOCK，其余标记MONITOR。
+
+客户影响只连接stage为pack的受影响批次。每笔shipment先计算ceil shipped_units乘exposure_fraction，再按customer_id汇总，不能先汇总客户出货再取整。
+
+交付sql/lineage_review.sql、exports/edge_decisions.csv、exports/affected_lots.csv、exports/customer_impact.csv和reports/review_summary.csv。SQL应从input_data目录读取输入，设置UTC会话时区，建立父向、子向、活动冻结和pack出货索引。三份业务导出和汇总报告必须能够从数据库表重新查询得到。
